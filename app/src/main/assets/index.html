@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VPN Roulette</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0e1116;
+      color: #f3f5f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .panel {
+      width: 100%;
+      max-width: 440px;
+      background: #171c24;
+      border: 1px solid #2b3342;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .status-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #6b7280; flex-shrink: 0;
+    }
+    .status-dot.ok { background: #22c55e; }
+    .status-dot.err { background: #ef4444; }
+    .status-text { font-size: 13px; flex: 1; line-height: 1.3; }
+    .wheel-wrap {
+      position: relative;
+      width: 310px;
+      height: 310px;
+      max-width: 82vw;
+      max-height: 82vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0 10px;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .pointer {
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 24px solid #f5b942;
+      z-index: 4;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.65));
+    }
+    .spin-btn {
+      position: absolute;
+      width: 78px; height: 78px;
+      border-radius: 50%;
+      border: 3px solid #eab308;
+      background: radial-gradient(circle at 35% 30%, #374151, #111827);
+      color: #fef08a;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      z-index: 5;
+      cursor: pointer;
+    }
+    .spin-btn:disabled { opacity: 0.55; cursor: default; }
+    input {
+      flex: 1;
+      background: #0e1116;
+      color: #f3f5f8;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      min-width: 0;
+    }
+    button.btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn.secondary { background: #334155; }
+    .servers-list {
+      max-height: 130px;
+      overflow-y: auto;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .server-item {
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #10151d;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .chance-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 11px;
+      text-align: center;
+    }
+    .chance-box { background: #10151d; padding: 6px; border-radius: 8px; }
+    .chance-box input[type="range"] { width: 100%; margin-top: 4px; }
+    .crash-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #090c10;
+      z-index: 20;
+      padding: 24px;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .crash-overlay.show { display: flex; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="row">
+      <div id="statusDot" class="status-dot"></div>
+      <div id="statusText" class="status-text">Готово к запуску. Вставь подписку или крути демо-серверы.</div>
+    </div>
+  </div>
+
+  <div class="wheel-wrap">
+    <div class="pointer"></div>
+    <canvas id="wheelCanvas" width="320" height="320"></canvas>
+    <button id="spinBtn" class="spin-btn" onclick="spinWheel()">КРУТИТЬ</button>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <input id="subInput" type="text" placeholder="https://sub.example.com/... или vless://..." />
+      <button class="btn" onclick="loadSubscription()">Загрузить</button>
+      <button class="btn secondary" onclick="loadDemoServers()">Демо</button>
+    </div>
+
+    <div class="chance-grid">
+      <div class="chance-box">
+        <div>Сервер: <b id="lblWin">70%</b></div>
+        <input id="rngWin" type="range" min="10" max="95" value="70" oninput="syncChances('win')" />
+      </div>
+      <div class="chance-box">
+        <div>Сбой: <b id="lblErr">18%</b></div>
+        <input id="rngErr" type="range" min="0" max="70" value="18" oninput="syncChances('err')" />
+      </div>
+      <div class="chance-box">
+        <div>Вылет: <b id="lblCrash">12%</b></div>
+        <input id="rngCrash" type="range" min="0" max="60" value="12" oninput="syncChances('crash')" />
+      </div>
+    </div>
+
+    <div id="serversList" class="servers-list"></div>
+  </div>
+
+  <div id="crashOverlay" class="crash-overlay">
+    <h2 style="margin:0 0 8px;color:#f87171;">Приложение остановилось</h2>
+    <p style="margin:0 0 16px;color:#cbd5e1;font-size:13px;">Симуляция вылета VPN Roulette. Туннель сброшен.</p>
+    <button class="btn" onclick="recoverFromCrash()">Перезапустить</button>
+  </div>
+
+  <script>
+    const DEMO_SERVERS = [
+      { label: "🇩🇪 DE Frankfurt #1", uri: "vless://demo-de-1@de1.example.com:443?encryption=none&security=tls#DE-1" },
+      { label: "🇳🇱 NL Amsterdam #2", uri: "vless://demo-nl-2@nl2.example.com:443?encryption=none&security=tls#NL-2" },
+      { label: "🇫🇮 FI Helsinki #3", uri: "vless://demo-fi-3@fi3.example.com:443?encryption=none&security=tls#FI-3" },
+      { label: "🇺🇸 US New York #4", uri: "vless://demo-us-4@us4.example.com:443?encryption=none&security=tls#US-4" },
+      { label: "🇵🇱 PL Warsaw #5", uri: "vless://demo-pl-5@pl5.example.com:443?encryption=none&security=tls#PL-5" }
+    ];
+
+    let servers = [...DEMO_SERVERS];
+    let currentAngle = 0;
+    let isSpinning = false;
+    let chances = { win: 70, err: 18, crash: 12 };
+
+    function setStatus(msg, mode) {
+      const dot = document.getElementById("statusDot");
+      const txt = document.getElementById("statusText");
+      dot.className = "status-dot" + (mode === "ok" ? " ok" : mode === "err" ? " err" : "");
+      txt.textContent = msg;
+    }
+
+    function syncChances(changed) {
+      let win = Number(document.getElementById("rngWin").value);
+      let err = Number(document.getElementById("rngErr").value);
+      let crash = Number(document.getElementById("rngCrash").value);
+      const sum = win + err + crash || 1;
+      chances.win = Math.round((win / sum) * 100);
+      chances.err = Math.round((err / sum) * 100);
+      chances.crash = Math.max(0, 100 - chances.win - chances.err);
+      document.getElementById("lblWin").textContent = chances.win + "%";
+      document.getElementById("lblErr").textContent = chances.err + "%";
+      document.getElementById("lblCrash").textContent = chances.crash + "%";
+      drawWheel();
+    }
+
+    function getSectors() {
+      const list = [];
+      if (!servers.length) servers = [...DEMO_SERVERS];
+      const totalServerWeight = Math.max(10, chances.win);
+      const perServer = totalServerWeight / servers.length;
+      servers.forEach((srv, idx) => {
+        const palette = ["#1d4ed8", "#0f766e", "#6d28d9", "#b45309", "#0369a1", "#4338ca"];
+        list.push({
+          type: "server",
+          label: srv.label,
+          uri: srv.uri,
+          weight: perServer,
+          color: palette[idx % palette.length]
+        });
+      });
+      if (chances.err > 0) {
+        list.push({ type: "err", label: "ОШИБКА", uri: "", weight: chances.err, color: "#991b1b" });
+      }
+      if (chances.crash > 0) {
+        list.push({ type: "crash", label: "ВЫЛЕТ", uri: "", weight: chances.crash, color: "#3f1d2e" });
+      }
+      return list;
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById("wheelCanvas");
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const r = Math.min(cx, cy) - 10;
+
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
+      ctx.fillStyle = "#293241";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#eab308";
+      ctx.stroke();
+
+      const sectors = getSectors();
+      const totalWeight = sectors.reduce((acc, s) => acc + s.weight, 0) || 1;
+      let startA = currentAngle;
+
+      for (let i = 0; i < sectors.length; i++) {
+        const s = sectors[i];
+        const sliceA = (s.weight / totalWeight) * Math.PI * 2;
+        const endA = startA + sliceA;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, startA, endA);
+        ctx.closePath();
+        ctx.fillStyle = s.color;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "#facc15";
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(startA + sliceA / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText(s.label.slice(0, 16), r - 14, 4);
+        ctx.restore();
+
+        startA = endA;
+      }
+
+      renderServersList();
+    }
+
+    function renderServersList() {
+      const box = document.getElementById("serversList");
+      box.innerHTML = servers.map((s, i) =>
+        `<div class="server-item"><span>#${i + 1} ${escapeHtml(s.label)}</span><span style="color:#94a3b8;">${s.uri.split("://")[0] || "node"}</span></div>`
+      ).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+      isSpinning = true;
+      document.getElementById("spinBtn").disabled = true;
+      setStatus("Колесо раскручивается...", "");
+
+      const sectors = getSectors();
+      const totalWeight = sectors.reduce((acc, s) => acc + s.weight, 0) || 1;
+
+      const extraSpins = 5 + Math.random() * 3;
+      const targetDelta = extraSpins * Math.PI * 2 + Math.random() * Math.PI * 2;
+      const startAngle = currentAngle;
+      const duration = 6200;
+      const startTime = performance.now();
+
+      function frame(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3.4);
+        currentAngle = startAngle + targetDelta * eased;
+        drawWheel();
+
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          isSpinning = false;
+          document.getElementById("spinBtn").disabled = false;
+          resolveOutcome(sectors, totalWeight);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function resolveOutcome(sectors, totalWeight) {
+      const pointerAngle = (Math.PI * 1.5 - currentAngle) % (Math.PI * 2);
+      const normalized = (pointerAngle + Math.PI * 2) % (Math.PI * 2);
+
+      let acc = 0;
+      let picked = sectors[0];
+      for (let i = 0; i < sectors.length; i++) {
+        const slice = (sectors[i].weight / totalWeight) * Math.PI * 2;
+        if (normalized >= acc && normalized < acc + slice) {
+          picked = sectors[i];
+          break;
+        }
+        acc += slice;
+      }
+
+      if (picked.type === "server") {
+        setStatus("Выпал сервер: " + picked.label, "ok");
+        if (window.AndroidApp && window.AndroidApp.onServerSelected) {
+          window.AndroidApp.onServerSelected(picked.label, picked.uri);
+        }
+      } else if (picked.type === "err") {
+        setStatus("Сбой! Сервер не выбрался.", "err");
+        if (window.AndroidApp && window.AndroidApp.onSpinFailedOrCrashed) {
+          window.AndroidApp.onSpinFailedOrCrashed("Ошибка выбора сервера");
+        }
+      } else {
+        setStatus("Вылет приложения!", "err");
+        if (window.AndroidApp && window.AndroidApp.onSpinFailedOrCrashed) {
+          window.AndroidApp.onSpinFailedOrCrashed("Вылет");
+        }
+        document.getElementById("crashOverlay").classList.add("show");
+      }
+    }
+
+    function recoverFromCrash() {
+      document.getElementById("crashOverlay").classList.remove("show");
+      setStatus("Приложение перезапущено после вылета.", "");
+    }
+
+    function parseNodesFromText(text) {
+      let decoded = text.trim();
+      if (!decoded.includes("://")) {
+        try {
+          decoded = atob(decoded.replace(/\s+/g, ""));
+        } catch (_e) {}
+      }
+      const lines = decoded.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      const parsed = [];
+      for (const line of lines) {
+        if (/^(vless|vmess|trojan|ss|hysteria2):\/\//i.test(line)) {
+          const hashIdx = line.indexOf("#");
+          const rawName = hashIdx >= 0 ? decodeURIComponent(line.slice(hashIdx + 1)) : "";
+          const label = rawName || (line.split("://")[0].toUpperCase() + " #" + (parsed.length + 1));
+          parsed.push({ label, uri: line });
+        }
+      }
+      return parsed;
+    }
+
+    function loadSubscription() {
+      const input = document.getElementById("subInput").value.trim();
+      if (!input) {
+        setStatus("Вставь ссылку подписки или ключ.", "err");
+        return;
+      }
+      if (input.startsWith("http://") || input.startsWith("https://")) {
+        setStatus("Загружаю подписку...", "");
+        if (window.AndroidApp && window.AndroidApp.fetchSubscription) {
+          window.AndroidApp.fetchSubscription(input);
+        } else {
+          fetch(input)
+            .then(r => r.text())
+            .then(txt => applyParsedText(txt))
+            .catch(() => setStatus("Не удалось загрузить ссылку в браузере.", "err"));
+        }
+      } else {
+        applyParsedText(input);
+      }
+    }
+
+    function applyParsedText(rawText) {
+      const nodes = parseNodesFromText(rawText);
+      if (nodes.length > 0) {
+        servers = nodes.slice(0, 24);
+        setStatus("Загружено серверов: " + servers.length, "ok");
+        drawWheel();
+      } else {
+        setStatus("Серверы в подписке не найдены (оставлен текущий список).", "err");
+      }
+    }
+
+    function loadDemoServers() {
+      servers = [...DEMO_SERVERS];
+      setStatus("Загружен демо-список серверов (" + servers.length + ").", "ok");
+      drawWheel();
+    }
+
+    window.onNativeSubscriptionLoaded = function(payload) {
+      if (payload && typeof payload.raw === "string") {
+        applyParsedText(payload.raw);
+      }
+    };
+
+    window.onNativeStatus = function(msg, isError) {
+      setStatus(msg, isError ? "err" : "ok");
+    };
+
+    drawWheel();
+  </script>
+</body>
+</html>
