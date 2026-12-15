@@ -3,114 +3,241 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>КАЗИК РКН</title>
+  <title>КАЗИК РКН — VPN Roulette</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      padding: 12px;
+      padding: 12px 12px 76px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0e1116;
-      color: #f3f5f8;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(236, 72, 153, 0.24), transparent 36%),
+        radial-gradient(circle at 85% 18%, rgba(34, 211, 238, 0.22), transparent 38%),
+        linear-gradient(180deg, #120c2b 0%, #19133d 48%, #0f0b24 100%);
+      color: #f8fafc;
       display: flex;
       flex-direction: column;
       align-items: center;
       min-height: 100vh;
     }
-    .top-header {
+
+    /* Шапка КАЗИК РКН */
+    .marquee-header {
       width: 100%;
       max-width: 440px;
+      background: linear-gradient(180deg, #2b1347 0%, #170a2b 100%);
+      border: 2px solid #f59e0b;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.35), inset 0 0 14px rgba(236, 72, 153, 0.25);
+      border-radius: 18px;
+      padding: 10px 12px;
       text-align: center;
-      margin-bottom: 10px;
-      padding: 8px 12px;
-      border-radius: 14px;
-      background: linear-gradient(90deg, rgba(234,179,8,0.16), rgba(37,99,235,0.18), rgba(234,179,8,0.16));
-      border: 1px solid rgba(250,204,21,0.35);
+      position: relative;
+      margin-bottom: 8px;
     }
-    .top-title {
+    .marquee-dots {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 6px;
+      margin-bottom: 4px;
+    }
+    .marquee-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fde047;
+      box-shadow: 0 0 6px #facc15;
+    }
+    .casino-logo {
       margin: 0;
-      font-size: 20px;
+      font-size: 28px;
       font-weight: 900;
-      letter-spacing: 1.4px;
-      color: #fde047;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.65);
+      letter-spacing: 1px;
+      line-height: 1.05;
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 55%, #ea580c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 0 rgba(90, 20, 40, 0.9));
     }
+    .casino-sub {
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+      color: #67e8f9;
+      text-transform: uppercase;
+    }
+    .casino-edition {
+      font-size: 11px;
+      font-weight: 700;
+      color: #f9a8d4;
+      margin-top: 1px;
+    }
+
+    /* Статус / баланс */
+    .top-badges {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .badge-pill {
+      background: rgba(20, 15, 48, 0.88);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+    .badge-pill.vip {
+      border-color: rgba(103, 232, 249, 0.5);
+      color: #a5f3fc;
+    }
+
     .panel {
       width: 100%;
       max-width: 440px;
-      background: #171c24;
-      border: 1px solid #2b3342;
-      border-radius: 14px;
+      background: rgba(22, 16, 52, 0.9);
+      border: 1.5px solid rgba(168, 85, 247, 0.45);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      border-radius: 16px;
       padding: 10px 12px;
       margin-bottom: 10px;
     }
     .row { display: flex; gap: 8px; align-items: center; }
     .status-dot {
       width: 10px; height: 10px; border-radius: 50%;
-      background: #6b7280; flex-shrink: 0;
+      background: #94a3b8; flex-shrink: 0;
     }
-    .status-dot.ok { background: #22c55e; }
-    .status-dot.err { background: #ef4444; }
-    .status-text { font-size: 13px; flex: 1; line-height: 1.3; }
+    .status-dot.ok { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .status-dot.err { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+    .status-text { font-size: 12.5px; flex: 1; line-height: 1.3; color: #f1f5f9; }
+
+    /* Поле ввода подписки */
+    .sub-box {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(18, 13, 44, 0.92);
+      border: 1.5px solid #22d3ee;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.25);
+      border-radius: 16px;
+      padding: 7px;
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .sub-box input {
+      flex: 1;
+      background: rgba(10, 8, 26, 0.9);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 11px;
+      padding: 9px 10px;
+      font-size: 12.5px;
+      min-width: 0;
+      outline: none;
+    }
+    .sub-box input:focus { border-color: #facc15; }
+    .bypass-btn {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      border: 1px solid #86efac;
+      color: #ffffff;
+      border-radius: 11px;
+      padding: 7px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.15;
+      text-align: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(34, 197, 94, 0.35);
+    }
+
+    /* Колесо */
+    .wheel-header-tag {
+      background: linear-gradient(180deg, #facc15 0%, #d97706 100%);
+      color: #1e1035;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.8px;
+      padding: 4px 16px;
+      border-radius: 999px;
+      border: 2px solid #fef08a;
+      margin-bottom: 4px;
+      box-shadow: 0 3px 12px rgba(250, 204, 21, 0.4);
+    }
     .wheel-wrap {
       position: relative;
-      width: 320px;
-      height: 320px;
-      max-width: 86vw;
-      max-height: 86vw;
+      width: 324px;
+      height: 324px;
+      max-width: 88vw;
+      max-height: 88vw;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 4px 0 10px;
+      margin: 2px 0 10px;
     }
     canvas { width: 100%; height: 100%; display: block; }
     .pointer {
       position: absolute;
-      top: -4px;
+      top: -5px;
       left: 50%;
       transform: translateX(-50%);
       width: 0; height: 0;
-      border-left: 12px solid transparent;
-      border-right: 12px solid transparent;
-      border-top: 24px solid #f5b942;
+      border-left: 13px solid transparent;
+      border-right: 13px solid transparent;
+      border-top: 26px solid #fde047;
       z-index: 4;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.65));
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.75));
     }
     .spin-btn {
       position: absolute;
-      width: 78px; height: 78px;
+      width: 82px; height: 82px;
       border-radius: 50%;
-      border: 3px solid #eab308;
-      background: radial-gradient(circle at 35% 30%, #374151, #111827);
-      color: #fef08a;
-      font-weight: 800;
-      font-size: 12px;
-      letter-spacing: 0.5px;
+      border: 3px solid #fde047;
+      background: radial-gradient(circle at 35% 28%, #facc15, #b45309 75%, #451a03);
+      color: #1a0c2e;
+      font-weight: 900;
+      font-size: 11px;
+      line-height: 1.1;
+      letter-spacing: 0.4px;
       z-index: 5;
       cursor: pointer;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.55);
     }
-    .spin-btn:disabled { opacity: 0.55; cursor: default; }
-    input {
-      flex: 1;
-      background: #0e1116;
-      color: #f3f5f8;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 13px;
-      min-width: 0;
+    .spin-btn:disabled { opacity: 0.6; cursor: default; }
+
+    .mini-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
     }
-    button.btn {
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 600;
+    .fixed-chances {
+      display: flex;
+      gap: 10px;
+      font-size: 11.5px;
+      color: #e2e8f0;
+      background: rgba(12, 9, 28, 0.8);
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    button.btn-small {
+      background: #3b2675;
+      color: #f8fafc;
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
       cursor: pointer;
     }
-    button.btn.secondary { background: #334155; }
     .servers-list {
       max-height: 110px;
       overflow-y: auto;
@@ -119,8 +246,9 @@
     }
     .server-item {
       padding: 6px 8px;
-      border-radius: 8px;
-      background: #10151d;
+      border-radius: 9px;
+      background: rgba(12, 9, 28, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
       margin-bottom: 5px;
       display: flex;
       justify-content: space-between;
@@ -129,20 +257,11 @@
       cursor: pointer;
     }
     .server-item.active-srv {
-      outline: 1px solid #22c55e;
-      background: #112219;
+      border-color: #22c55e;
+      background: rgba(20, 83, 45, 0.35);
     }
-    .fixed-chances {
-      display: flex;
-      justify-content: space-between;
-      gap: 6px;
-      margin-top: 8px;
-      padding: 7px 10px;
-      border-radius: 8px;
-      background: #10151d;
-      font-size: 12px;
-      color: #cbd5e1;
-    }
+
+    /* Два баннера внизу */
     .ads-grid {
       width: 100%;
       max-width: 440px;
@@ -152,48 +271,79 @@
       margin-bottom: 8px;
     }
     .ad-card {
-      background: #171c24;
-      border: 1px solid #2b3342;
-      border-radius: 12px;
-      padding: 8px;
+      background: linear-gradient(180deg, #241546 0%, #140c29 100%);
+      border: 1.5px solid #f59e0b;
+      border-radius: 14px;
+      padding: 7px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
       text-decoration: none;
-      color: #f3f5f8;
+      color: #f8fafc;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
     .ad-media {
       width: 100%;
-      height: 86px;
-      border-radius: 8px;
+      height: 82px;
+      border-radius: 9px;
       overflow: hidden;
-      background: #0b0e14;
+      background: #0c081c;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .ad-media svg {
+    .ad-media svg { width: 100%; height: 100%; display: block; }
+    .ad-title { font-size: 12px; font-weight: 800; line-height: 1.2; }
+    .ad-sub { font-size: 10.5px; color: #67e8f9; font-weight: 700; }
+
+    .sponsor-line {
       width: 100%;
-      height: 100%;
-      display: block;
-    }
-    .ad-title {
+      max-width: 440px;
+      text-align: center;
       font-size: 12px;
       font-weight: 700;
-      line-height: 1.25;
+      color: #f9a8d4;
+      margin-bottom: 6px;
     }
-    .ad-sub {
-      font-size: 11px;
-      color: #93c5fd;
-      line-height: 1.2;
+
+    /* Нижнее меню */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 10, 36, 0.96);
+      border-top: 1px solid rgba(168, 85, 247, 0.45);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+      z-index: 15;
     }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 3px 2px;
+    }
+    .nav-btn.active { color: #fde047; }
+    .nav-ico { font-size: 15px; line-height: 1; }
+
+    .hidden-section { display: none; }
+
     .crash-overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: #090c10;
-      z-index: 20;
+      background: rgba(9, 6, 20, 0.96);
+      z-index: 30;
       padding: 24px;
       flex-direction: column;
       justify-content: center;
@@ -201,40 +351,78 @@
       text-align: center;
     }
     .crash-overlay.show { display: flex; }
+    button.btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <header class="top-header">
-    <h1 class="top-title">КАЗИК РКН</h1>
+  <header class="marquee-header">
+    <div class="marquee-dots">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <h1 class="casino-logo">КАЗИК РКН</h1>
+    <div class="casino-edition">РОСКОМНАДЗОР EDITION</div>
+    <div class="casino-sub">VPN ROULETTE</div>
   </header>
+
+  <div class="top-badges">
+    <div class="badge-pill" id="balanceBadge">БАЛАНС: 777 ₽</div>
+    <div class="badge-pill vip">VIP LEVEL 5</div>
+  </div>
 
   <div class="panel">
     <div class="row">
       <div id="statusDot" class="status-dot"></div>
-      <div id="statusText" class="status-text">Готово к запуску. Вставь подписку, выбери узел или крути колесо.</div>
+      <div id="statusText" class="status-text">Готово. Вставь ссылку обхода или крути КОЛЕСО VPN.</div>
     </div>
   </div>
 
-  <div class="wheel-wrap">
-    <div class="pointer"></div>
-    <canvas id="wheelCanvas" width="320" height="320"></canvas>
-    <button id="spinBtn" class="spin-btn" onclick="spinWheel()">КРУТИТЬ</button>
+  <div class="sub-box">
+    <input id="subInput" type="text" placeholder="ВСТАВЬТЕ ССЫЛКУ ДЛЯ ОБХОДА..." />
+    <button class="bypass-btn" onclick="loadSubscription()">ОБХОД /<br/>ПОДКЛЮЧИТЬ</button>
   </div>
 
-  <div class="panel">
-    <div class="row">
-      <input id="subInput" type="text" placeholder="https://sub.example.com/... или vless://..." />
-      <button class="btn" onclick="loadSubscription()">Загрузить</button>
-      <button class="btn secondary" onclick="loadDemoServers()">Демо</button>
+  <div id="tab-home-casino" class="wheel-wrap" style="flex-direction: column; width: 100%; max-width: 440px; height: auto; margin-bottom: 6px;">
+    <div class="wheel-header-tag">КОЛЕСО VPN</div>
+    <div class="wheel-wrap" style="margin: 4px 0 8px;">
+      <div class="pointer"></div>
+      <canvas id="wheelCanvas" width="320" height="320"></canvas>
+      <button id="spinBtn" class="spin-btn" onclick="spinWheel()">КРУТИТЬ!<br/><span style="font-size:9px;opacity:0.9;">SPIN</span></button>
     </div>
+  </div>
 
-    <div class="fixed-chances">
-      <span>Сервер: <b>70%</b></span>
-      <span>Сбой: <b>18%</b></span>
-      <span>Вылет: <b>12%</b></span>
+  <div id="tab-servers" class="panel">
+    <div class="mini-controls">
+      <div class="fixed-chances">
+        <span>Сервер: <b>70%</b></span>
+        <span>Сбой: <b>18%</b></span>
+        <span>Вылет: <b>12%</b></span>
+      </div>
+      <button class="btn-small" onclick="loadDemoServers()">Демо-узлы</button>
     </div>
-
     <div id="serversList" class="servers-list"></div>
+  </div>
+
+  <div id="tab-bonuses" class="panel hidden-section">
+    <div style="font-size:13px;font-weight:800;color:#fde047;margin-bottom:4px;">Бонусные спины и статусы</div>
+    <div style="font-size:12px;color:#cbd5e1;line-height:1.4;">
+      Шансы зафиксированы: <b>70%</b> сервер, <b>18%</b> сбой, <b>12%</b> вылет. Нажми на любой сервер в списке или выбей его в рулетке, чтобы открыть Happ.
+    </div>
+  </div>
+
+  <div id="tab-profile" class="panel hidden-section">
+    <div style="font-size:13px;font-weight:800;color:#67e8f9;margin-bottom:4px;">Профиль игрока</div>
+    <div style="font-size:12px;color:#cbd5e1;line-height:1.4;">
+      Статус: <b>VIP LEVEL 5</b> • Баланс: <b id="profileBalance">777 ₽</b> • Контакт: <b>@V0lodya1</b>.
+    </div>
   </div>
 
   <div class="ads-grid">
@@ -243,20 +431,20 @@
         <svg viewBox="0 0 220 96" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <radialGradient id="mdGlow" cx="35%" cy="50%" r="65%">
-              <stop offset="0%" stop-color="#7e22ce" stop-opacity="0.75" />
-              <stop offset="100%" stop-color="#0b0e14" stop-opacity="1" />
+              <stop offset="0%" stop-color="#9333ea" stop-opacity="0.8" />
+              <stop offset="100%" stop-color="#0c081c" stop-opacity="1" />
             </radialGradient>
           </defs>
           <rect width="220" height="96" fill="url(#mdGlow)" />
-          <rect x="12" y="14" width="196" height="68" rx="12" fill="#120c1d" stroke="#a855f7" stroke-width="1.5" />
-          <path d="M56 26 C44 34, 42 48, 52 58 L46 66 L58 63 C66 68, 76 62, 74 52 C72 44, 62 40, 56 26 Z" fill="#c084fc" />
-          <text x="86" y="45" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="16">MUSOR</text>
-          <text x="86" y="65" fill="#e9d5ff" font-family="sans-serif" font-weight="800" font-size="16">DROP</text>
+          <rect x="10" y="12" width="200" height="72" rx="12" fill="#140b24" stroke="#c084fc" stroke-width="1.5" />
+          <path d="M54 24 C42 32, 40 48, 50 58 L44 66 L56 63 C64 68, 74 62, 72 52 C70 44, 60 38, 54 24 Z" fill="#c084fc" />
+          <text x="84" y="44" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="16">MUSOR</text>
+          <text x="84" y="65" fill="#f3e8ff" font-family="sans-serif" font-weight="900" font-size="16">DROP</text>
         </svg>
       </div>
       <div>
-        <div class="ad-title">МУСОРДРОП</div>
-        <div class="ad-sub">Промо-баннер</div>
+        <div class="ad-title">MUSOR DROP</div>
+        <div class="ad-sub">КЕЙСЫ С БОНУСОМ</div>
       </div>
     </div>
 
@@ -265,40 +453,68 @@
         <svg viewBox="0 0 220 96" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="duoBg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#1e1b4b" />
-              <stop offset="100%" stop-color="#3b0764" />
+              <stop offset="0%" stop-color="#2e1065" />
+              <stop offset="100%" stop-color="#4c0519" />
             </linearGradient>
           </defs>
           <rect width="220" height="96" fill="url(#duoBg)" />
-          <circle cx="74" cy="36" r="16" fill="#f3e8ff" />
-          <path d="M46 84 C48 62, 60 54, 74 54 C88 54, 100 62, 102 84 Z" fill="#18181b" />
-          <path d="M58 24 C66 16, 84 16, 90 30 C92 38, 88 46, 84 48 C82 36, 72 30, 58 24 Z" fill="#09090b" />
-          <circle cx="146" cy="36" r="16" fill="#fde68a" />
-          <path d="M118 84 C120 62, 132 54, 146 54 C160 54, 172 62, 174 84 Z" fill="#27272a" />
-          <path d="M126 26 C132 14, 160 14, 166 26 L172 52 L162 52 L158 30 L134 30 L130 52 L120 52 Z" fill="#e5e7eb" />
-          <text x="110" y="92" text-anchor="middle" fill="#f5d0fe" font-family="sans-serif" font-weight="700" font-size="10">@V0lodya1</text>
+          <circle cx="68" cy="36" r="15" fill="#fde68a" />
+          <path d="M40 82 C42 60, 54 53, 68 53 C82 53, 94 60, 96 82 Z" fill="#27272a" />
+          <path d="M48 25 C55 13, 81 13, 88 25 L94 50 L84 50 L80 29 L56 29 L52 50 L42 50 Z" fill="#e5e7eb" />
+          <circle cx="152" cy="36" r="15" fill="#f3e8ff" />
+          <path d="M124 82 C126 60, 138 53, 152 53 C166 53, 178 60, 180 82 Z" fill="#18181b" />
+          <path d="M136 24 C144 16, 162 16, 168 30 C170 38, 166 46, 162 48 C160 36, 150 30, 136 24 Z" fill="#09090b" />
+          <text x="110" y="91" text-anchor="middle" fill="#fde047" font-family="sans-serif" font-weight="800" font-size="10">@V0lodya1</text>
         </svg>
       </div>
       <div>
-        <div class="ad-title">Ищем альтушку Володе</div>
+        <div class="ad-title">ИЩЕМ АЛЬТУШКУ ВОЛОДЕ</div>
         <div class="ad-sub">@V0lodya1</div>
       </div>
     </a>
   </div>
 
+  <div class="sponsor-line">Спонсировал 1xBelka • и не P2W</div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home', this)">
+      <span class="nav-ico">🏠</span>
+      <span>Главная</span>
+    </button>
+    <button class="nav-btn" data-tab="servers" onclick="switchTab('servers', this)">
+      <span class="nav-ico">🖥️</span>
+      <span>Серверы</span>
+    </button>
+    <button class="nav-btn" data-tab="casino" onclick="switchTab('casino', this)">
+      <span class="nav-ico">🎰</span>
+      <span>Казик</span>
+    </button>
+    <button class="nav-btn" data-tab="bonuses" onclick="switchTab('bonuses', this)">
+      <span class="nav-ico">🎁</span>
+      <span>Бонусы</span>
+    </button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile', this)">
+      <span class="nav-ico">👤</span>
+      <span>Профиль</span>
+    </button>
+  </nav>
+
   <div id="crashOverlay" class="crash-overlay">
-    <h2 style="margin:0 0 8px;color:#f87171;">Приложение остановилось</h2>
+    <h2 style="margin:0 0 8px;color:#f87171;">ВЫЛЕТ РКН</h2>
     <p style="margin:0 0 16px;color:#cbd5e1;font-size:13px;">Симуляция вылета КАЗИК РКН. Туннель сброшен.</p>
     <button class="btn" onclick="recoverFromCrash()">Перезапустить</button>
   </div>
 
   <script>
     const DEMO_SERVERS = [
-      { label: "DE Frankfurt #1", uri: "vless://demo-de-1@185.220.101.1:443?encryption=none&security=tls#DE-1" },
-      { label: "NL Amsterdam #2", uri: "vless://demo-nl-2@185.220.101.2:443?encryption=none&security=tls#NL-2" },
-      { label: "FI Helsinki #3", uri: "vless://demo-fi-3@185.220.101.3:443?encryption=none&security=tls#FI-3" },
-      { label: "US New York #4", uri: "vless://demo-us-4@185.220.101.4:443?encryption=none&security=tls#US-4" },
-      { label: "PL Warsaw #5", uri: "vless://demo-pl-5@185.220.101.5:443?encryption=none&security=tls#PL-5" }
+      { label: "ГЕРМАНИЯ VPN", uri: "vless://demo-de-1@185.220.101.1:443?encryption=none&security=tls#DE" },
+      { label: "НИДЕРЛАНДЫ VPN", uri: "vless://demo-nl-2@185.220.101.2:443?encryption=none&security=tls#NL" },
+      { label: "США VPN", uri: "vless://demo-us-3@185.220.101.3:443?encryption=none&security=tls#US" },
+      { label: "ШВЕЦИЯ VPN", uri: "vless://demo-se-4@185.220.101.4:443?encryption=none&security=tls#SE" },
+      { label: "ФРАНЦИЯ VPN", uri: "vless://demo-fr-5@185.220.101.5:443?encryption=none&security=tls#FR" },
+      { label: "ЯПОНИЯ VPN", uri: "vless://demo-jp-6@185.220.101.6:443?encryption=none&security=tls#JP" },
+      { label: "ФИНЛЯНДИЯ VPN", uri: "vless://demo-fi-7@185.220.101.7:443?encryption=none&security=tls#FI" },
+      { label: "ВЕЛИКОБРИТАНИЯ VPN", uri: "vless://demo-uk-8@185.220.101.8:443?encryption=none&security=tls#UK" }
     ];
 
     const FIXED_CHANCES = Object.freeze({ win: 70, err: 18, crash: 12 });
@@ -308,6 +524,7 @@
     let selectedServerUri = "";
     let currentAngle = 0;
     let isSpinning = false;
+    let balance = 777;
 
     function setStatus(msg, mode) {
       const dot = document.getElementById("statusDot");
@@ -316,12 +533,45 @@
       txt.textContent = msg;
     }
 
+    function updateBalance(delta) {
+      balance = Math.max(0, balance + delta);
+      document.getElementById("balanceBadge").textContent = "БАЛАНС: " + balance + " ₽";
+      const prof = document.getElementById("profileBalance");
+      if (prof) prof.textContent = balance + " ₽";
+    }
+
+    function switchTab(tab, btnEl) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+
+      const serversPanel = document.getElementById("tab-servers");
+      const bonusesPanel = document.getElementById("tab-bonuses");
+      const profilePanel = document.getElementById("tab-profile");
+      const wheelBlock = document.getElementById("tab-home-casino");
+
+      wheelBlock.style.display = "flex";
+      serversPanel.classList.add("hidden-section");
+      bonusesPanel.classList.add("hidden-section");
+      profilePanel.classList.add("hidden-section");
+
+      if (tab === "servers") {
+        serversPanel.classList.remove("hidden-section");
+        serversPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } else if (tab === "bonuses") {
+        bonusesPanel.classList.remove("hidden-section");
+      } else if (tab === "profile") {
+        profilePanel.classList.remove("hidden-section");
+      } else {
+        serversPanel.classList.remove("hidden-section");
+      }
+    }
+
     function getSectors() {
       const list = [];
       const activeServers = servers.length ? servers : DEMO_SERVERS;
       const perServer = FIXED_CHANCES.win / activeServers.length;
       activeServers.forEach((srv, idx) => {
-        const palette = ["#1d4ed8", "#0f766e", "#6d28d9", "#b45309", "#0369a1", "#4338ca"];
+        const palette = ["#1d4ed8", "#9d174d", "#0f766e", "#6d28d9", "#b45309", "#0369a1", "#4338ca", "#047857"];
         list.push({
           type: "server",
           label: srv.label,
@@ -331,10 +581,10 @@
         });
       });
       if (FIXED_CHANCES.err > 0) {
-        list.push({ type: "err", label: "ОШИБКА", uri: "", weight: FIXED_CHANCES.err, color: "#991b1b" });
+        list.push({ type: "err", label: "ОШИБКА 404", uri: "", weight: FIXED_CHANCES.err, color: "#991b1b" });
       }
       if (FIXED_CHANCES.crash > 0) {
-        list.push({ type: "crash", label: "ВЫЛЕТ", uri: "", weight: FIXED_CHANCES.crash, color: "#3f1d2e" });
+        list.push({ type: "crash", label: "ВЫЛЕТ", uri: "", weight: FIXED_CHANCES.crash, color: "#450a0a" });
       }
       return list;
     }
@@ -362,10 +612,10 @@
 
       ctx.beginPath();
       ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
-      ctx.fillStyle = "#293241";
+      ctx.fillStyle = "#2b124c";
       ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "#eab308";
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "#facc15";
       ctx.stroke();
 
       const sectors = getSectors();
@@ -384,7 +634,7 @@
         ctx.fillStyle = s.color;
         ctx.fill();
         ctx.lineWidth = 1.6;
-        ctx.strokeStyle = "#facc15";
+        ctx.strokeStyle = "#fde047";
         ctx.stroke();
 
         const midA = startA + sliceA / 2;
@@ -396,10 +646,10 @@
         ctx.rotate(midA);
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
-        ctx.font = "700 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.font = "800 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
         ctx.lineJoin = "round";
-        ctx.lineWidth = 3.2;
-        ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
+        ctx.lineWidth = 3.4;
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.88)";
         ctx.strokeText(labelText, r - 14, 0);
         ctx.fillStyle = "#ffffff";
         ctx.fillText(labelText, r - 14, 0);
@@ -417,11 +667,17 @@
         setStatus("Некорректный формат ссылки сервера.", "err");
         return;
       }
+      const subUrl = (document.getElementById("subInput").value || "").trim();
       selectedServerUri = srv.uri;
+      updateBalance(50);
       renderServersList();
-      setStatus("Подключение к узлу: " + srv.label, "ok");
-      if (window.AndroidApp && window.AndroidApp.onServerSelected) {
-        window.AndroidApp.onServerSelected(srv.label, srv.uri);
+      setStatus("Открываю Happ для узла: " + srv.label, "ok");
+      if (window.AndroidApp) {
+        if (window.AndroidApp.onServerSelectedWithSub) {
+          window.AndroidApp.onServerSelectedWithSub(srv.label, srv.uri, subUrl);
+        } else if (window.AndroidApp.onServerSelected) {
+          window.AndroidApp.onServerSelected(srv.label, srv.uri);
+        }
       }
     }
 
@@ -431,7 +687,7 @@
         const isSelected = s.uri === selectedServerUri;
         return `<div class="server-item${isSelected ? " active-srv" : ""}" data-idx="${i}">
           <span>#${i + 1} ${escapeHtml(s.label)}</span>
-          <span style="color:#94a3b8;">${escapeHtml((s.uri.split("://")[0] || "node").toUpperCase())}</span>
+          <span style="color:#67e8f9;font-weight:700;">${escapeHtml((s.uri.split("://")[0] || "node").toUpperCase())}</span>
         </div>`;
       }).join("");
 
@@ -451,7 +707,7 @@
       if (isSpinning) return;
       isSpinning = true;
       document.getElementById("spinBtn").disabled = true;
-      setStatus("Колесо раскручивается...", "");
+      setStatus("Крутим КОЛЕСО VPN...", "");
 
       const sectors = getSectors();
       const totalWeight = sectors.reduce((acc, s) => acc + s.weight, 0) || 1;
@@ -497,11 +753,13 @@
       if (picked.type === "server") {
         activateServer({ label: picked.label, uri: picked.uri });
       } else if (picked.type === "err") {
+        updateBalance(-30);
         setStatus("Сбой! Сервер не выбрался.", "err");
         if (window.AndroidApp && window.AndroidApp.onSpinFailedOrCrashed) {
           window.AndroidApp.onSpinFailedOrCrashed("Ошибка выбора сервера");
         }
       } else {
+        updateBalance(-100);
         setStatus("Вылет приложения!", "err");
         if (window.AndroidApp && window.AndroidApp.onSpinFailedOrCrashed) {
           window.AndroidApp.onSpinFailedOrCrashed("Вылет");
@@ -512,7 +770,7 @@
 
     function recoverFromCrash() {
       document.getElementById("crashOverlay").classList.remove("show");
-      setStatus("Приложение перезапущено после вылета.", "");
+      setStatus("Перезапущено после вылета.", "");
     }
 
     function extractCandidateLines(text) {
@@ -563,7 +821,7 @@
     function loadSubscription() {
       const input = document.getElementById("subInput").value.trim();
       if (!input) {
-        setStatus("Вставь ссылку подписки или ключ.", "err");
+        setStatus("Вставь ссылку обхода или ключ.", "err");
         return;
       }
       if (input.startsWith("http://") || input.startsWith("https://")) {
@@ -574,7 +832,7 @@
           fetch(input)
             .then(r => r.text())
             .then(txt => applyParsedText(txt))
-            .catch(() => setStatus("Не удалось загрузить ссылку в браузере.", "err"));
+            .catch(() => setStatus("Не удалось загрузить ссылку.", "err"));
         }
       } else {
         applyParsedText(input);
@@ -586,7 +844,7 @@
       if (nodes.length > 0) {
         servers = nodes.slice(0, 24);
         selectedServerUri = servers[0].uri;
-        setStatus("Загружено серверов: " + servers.length + ". Нажми на узел или крути колесо.", "ok");
+        setStatus("Загружено серверов: " + servers.length + ".", "ok");
         drawWheel();
       } else {
         setStatus("В ответе нет рабочих ссылок vless/vmess/trojan/ss/hysteria2.", "err");
@@ -612,7 +870,5 @@
 
     drawWheel();
   </script>
-</body> 
+</body>
 </html>
-
-    
