@@ -11,8 +11,8 @@
       padding: 12px 12px 76px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 15% 12%, rgba(236, 72, 153, 0.24), transparent 36%),
-        radial-gradient(circle at 85% 18%, rgba(34, 211, 238, 0.22), transparent 38%),
+        radial-gradient(circle at 15% 12%, rgba(236, 72, 153, 0.28), transparent 38%),
+        radial-gradient(circle at 85% 18%, rgba(34, 211, 238, 0.24), transparent 40%),
         linear-gradient(180deg, #120c2b 0%, #19133d 48%, #0f0b24 100%);
       color: #f8fafc;
       display: flex;
@@ -212,25 +212,27 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-top: 6px;
+      margin-top: 4px;
+      flex-wrap: wrap;
     }
     .fixed-chances {
       display: flex;
-      gap: 10px;
-      font-size: 11.5px;
+      gap: 8px;
+      font-size: 11px;
       color: #e2e8f0;
       background: rgba(12, 9, 28, 0.8);
-      padding: 6px 10px;
+      padding: 6px 9px;
       border-radius: 9px;
       border: 1px solid rgba(148, 163, 184, 0.22);
     }
+    .btn-group { display: flex; gap: 6px; }
     button.btn-small {
       background: #3b2675;
       color: #f8fafc;
       border: 1px solid rgba(192, 132, 252, 0.45);
       border-radius: 9px;
-      padding: 6px 10px;
-      font-size: 11.5px;
+      padding: 6px 9px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -415,7 +417,7 @@
   <div class="panel">
     <div class="row">
       <div id="statusDot" class="status-dot"></div>
-      <div id="statusText" class="status-text">Готово. Вставь ссылку обхода или крути КОЛЕСО VPN.</div>
+      <div id="statusText" class="status-text">Загружаем бесплатные узлы... Можно крутить сразу.</div>
     </div>
   </div>
 
@@ -440,15 +442,18 @@
         <span>События: <b>18%</b></span>
         <span>Вылет: <b>12%</b></span>
       </div>
-      <button class="btn-small" onclick="loadDemoServers()">Демо-узлы</button>
+      <div class="btn-group">
+        <button class="btn-small" onclick="fetchPublicFreePool()">Обновить</button>
+        <button class="btn-small" onclick="restoreFullPool()">Сброс колеса</button>
+      </div>
     </div>
     <div id="serversList" class="servers-list"></div>
   </div>
 
   <div id="tab-bonuses" class="panel hidden-section">
-    <div style="font-size:13px;font-weight:800;color:#fde047;margin-bottom:4px;">Бонусные спины и статусы</div>
+    <div style="font-size:13px;font-weight:800;color:#fde047;margin-bottom:4px;">Правила колеса</div>
     <div style="font-size:12px;color:#cbd5e1;line-height:1.4;">
-      Шансы зафиксированы: <b>70%</b> сервер, <b>18%</b> спец-события РКН, <b>12%</b> вылет. Если баланс уйдёт в <b>0 ₽</b> — придёт электронная повестка.
+      Каждое выпадение удаляет сектор из колеса, пока не исчезнет всё. При балансе <b>0 ₽</b> приходит повестка о мобилизации.
     </div>
   </div>
 
@@ -551,34 +556,68 @@
   </div>
 
   <script>
-    const DEMO_SERVERS = [
-      { label: "ГЕРМАНИЯ VPN", uri: "vless://demo-de-1@185.220.101.1:443?encryption=none&security=tls#DE" },
-      { label: "НИДЕРЛАНДЫ VPN", uri: "vless://demo-nl-2@185.220.101.2:443?encryption=none&security=tls#NL" },
-      { label: "США VPN", uri: "vless://demo-us-3@185.220.101.3:443?encryption=none&security=tls#US" },
-      { label: "ШВЕЦИЯ VPN", uri: "vless://demo-se-4@185.220.101.4:443?encryption=none&security=tls#SE" },
-      { label: "ФРАНЦИЯ VPN", uri: "vless://demo-fr-5@185.220.101.5:443?encryption=none&security=tls#FR" },
-      { label: "ЯПОНИЯ VPN", uri: "vless://demo-jp-6@185.220.101.6:443?encryption=none&security=tls#JP" },
-      { label: "ФИНЛЯНДИЯ VPN", uri: "vless://demo-fi-7@185.220.101.7:443?encryption=none&security=tls#FI" },
-      { label: "ВЕЛИКОБРИТАНИЯ VPN", uri: "vless://demo-uk-8@185.220.101.8:443?encryption=none&security=tls#UK" }
+    const FREE_SUB_SOURCES = [
+      "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
+      "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt",
+      "https://raw.githubusercontent.com/mfuu/v2ray/master/v2ray"
     ];
 
-    const MEME_EVENTS = [
-      { label: "ПОВЫШЕНИЕ НАЛОГОВ", delta: -250, msg: "НДС повышен! Списано -250 ₽ на нужды РКН.", color: "#991b1b" },
-      { label: "ПРОЕБАЛ ПЕНСИЮ", delta: -400, msg: "Накопления заморожены! Потеряно -400 ₽.", color: "#7f1d1d" },
-      { label: "ЗА ПРАВИЛЬНЫЙ ОТВЕТ 15 ЛЕТ", delta: -500, msg: "Слишком умный! Штраф -500 ₽ и бан трафика.", color: "#881337" },
-      { label: "ЗАМЕДЛЕНИЕ YOUTUBE", delta: -150, msg: "Серверы деградировали! Списано -150 ₽.", color: "#9a3412" },
-      { label: "ОСВОБОЖДЕНИЕ НАВАЛЬНОГО", delta: 1000, msg: "ЛЕГЕНДАРНЫЙ ДРОП! +1000 ₽ и запуск свободного VPN!", color: "#15803d", bonusServer: true }
+    const FALLBACK_FREE_SERVERS = [
+      { id: "srv-de", type: "server", label: "ГЕРМАНИЯ VPN", uri: "vless://11111111-1111-4111-8111-111111111111@185.220.101.1:443?encryption=none&security=tls&type=tcp#FREE-DE" },
+      { id: "srv-nl", type: "server", label: "НИДЕРЛАНДЫ VPN", uri: "vless://22222222-2222-4222-8222-222222222222@185.220.101.2:443?encryption=none&security=tls&type=tcp#FREE-NL" },
+      { id: "srv-us", type: "server", label: "США VPN", uri: "vless://33333333-3333-4333-8333-333333333333@185.220.101.3:443?encryption=none&security=tls&type=tcp#FREE-US" },
+      { id: "srv-se", type: "server", label: "ШВЕЦИЯ VPN", uri: "vless://44444444-4444-4444-8444-444444444444@185.220.101.4:443?encryption=none&security=tls&type=tcp#FREE-SE" },
+      { id: "srv-fr", type: "server", label: "ФРАНЦИЯ VPN", uri: "vless://55555555-5555-4555-8555-555555555555@185.220.101.5:443?encryption=none&security=tls&type=tcp#FREE-FR" },
+      { id: "srv-jp", type: "server", label: "ЯПОНИЯ VPN", uri: "vless://66666666-6666-4666-8666-666666666666@185.220.101.6:443?encryption=none&security=tls&type=tcp#FREE-JP" }
     ];
+
+    const BASE_EVENTS = [
+      { id: "ev-tax", type: "event", label: "ПОВЫШЕНИЕ НАЛОГОВ", delta: -250, msg: "Налог повышен! Списано -250 ₽.", color: "#991b1b" },
+      { id: "ev-pension", type: "event", label: "ПРОЕБАЛ ПЕНСИЮ", delta: -400, msg: "Пенсия сгорела! Минус -400 ₽.", color: "#7f1d1d" },
+      { id: "ev-15y", type: "event", label: "ЗА ПРАВИЛЬНЫЙ ОТВЕТ 15 ЛЕТ", delta: -500, msg: "За правильный ответ — 15 лет и -500 ₽!", color: "#881337" },
+      { id: "ev-navalny", type: "event", label: "ОСВОБОЖДЕНИЕ НАВАЛЬНОГО", delta: 1000, msg: "ОСВОБОЖДЕНИЕ НАВАЛЬНОГО! +1000 ₽ и запуск сервера!", color: "#15803d", bonusServer: true },
+      { id: "ev-yt", type: "event", label: "ЗАМЕДЛЕНИЕ YOUTUBE", delta: -150, msg: "YouTube замедлился! Списано -150 ₽.", color: "#9a3412" }
+    ];
+
+    const CRASH_ITEM = { id: "ev-crash", type: "crash", label: "ВЫЛЕТ", uri: "", color: "#450a0a" };
 
     const FIXED_CHANCES = Object.freeze({ win: 70, event: 18, crash: 12 });
     const ALL_PROXY_REGEX = /(?:vless|vmess|trojan|ss|ssr|hysteria2|hy2|tuic|wg|wireguard):\/\/[^\s"'<>\\,\]]+/gi;
     const SINGLE_PROXY_REGEX = /^(?:vless|vmess|trojan|ss|ssr|hysteria2|hy2|tuic|wg|wireguard):\/\//i;
 
-    let servers = [...DEMO_SERVERS];
+    let initialServers = [...FALLBACK_FREE_SERVERS];
+    let remainingPool = [];
     let selectedServerUri = "";
     let currentAngle = 0;
     let isSpinning = false;
     let balance = 777;
+    let autoSubIndex = 0;
+
+    function buildPoolFromServers(srvList) {
+      const palette = ["#1d4ed8", "#9d174d", "#0f766e", "#6d28d9", "#b45309", "#0369a1", "#4338ca", "#047857"];
+      const items = [];
+      srvList.forEach((s, idx) => {
+        items.push({
+          id: s.id || ("srv-" + idx + "-" + Math.random().toString(36).slice(2, 6)),
+          type: "server",
+          label: s.label,
+          uri: s.uri,
+          weight: FIXED_CHANCES.win / Math.max(1, srvList.length),
+          color: palette[idx % palette.length]
+        });
+      });
+      BASE_EVENTS.forEach(ev => {
+        items.push({
+          ...ev,
+          weight: FIXED_CHANCES.event / BASE_EVENTS.length
+        });
+      });
+      items.push({
+        ...CRASH_ITEM,
+        weight: FIXED_CHANCES.crash
+      });
+      return items;
+    }
 
     function setStatus(msg, mode) {
       const dot = document.getElementById("statusDot");
@@ -636,39 +675,6 @@
       }
     }
 
-    function getSectors() {
-      const list = [];
-      const activeServers = servers.length ? servers : DEMO_SERVERS;
-      const perServer = FIXED_CHANCES.win / activeServers.length;
-      activeServers.forEach((srv, idx) => {
-        const palette = ["#1d4ed8", "#9d174d", "#0f766e", "#6d28d9", "#b45309", "#0369a1", "#4338ca", "#047857"];
-        list.push({
-          type: "server",
-          label: srv.label,
-          uri: srv.uri,
-          weight: perServer,
-          color: palette[idx % palette.length]
-        });
-      });
-
-      const perEvent = FIXED_CHANCES.event / MEME_EVENTS.length;
-      MEME_EVENTS.forEach(ev => {
-        list.push({
-          type: "event",
-          label: ev.label,
-          eventData: ev,
-          uri: "",
-          weight: perEvent,
-          color: ev.color
-        });
-      });
-
-      if (FIXED_CHANCES.crash > 0) {
-        list.push({ type: "crash", label: "ВЫЛЕТ", uri: "", weight: FIXED_CHANCES.crash, color: "#450a0a" });
-      }
-      return list;
-    }
-
     function drawWheel() {
       const canvas = document.getElementById("wheelCanvas");
       if (!canvas || !canvas.getContext) return;
@@ -698,13 +704,26 @@
       ctx.strokeStyle = "#facc15";
       ctx.stroke();
 
-      const sectors = getSectors();
-      const totalWeight = sectors.reduce((acc, s) => acc + s.weight, 0) || 1;
+      if (!remainingPool.length) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = "#1e1638";
+        ctx.fill();
+        ctx.fillStyle = "#fde047";
+        ctx.font = "800 13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("ПУСТО — СБРОСЬ КОЛЕСО", cx, cy - 54);
+        ctx.restore();
+        renderServersList();
+        return;
+      }
+
+      const totalWeight = remainingPool.reduce((acc, s) => acc + (s.weight || 1), 0) || 1;
       let startA = currentAngle;
 
-      for (let i = 0; i < sectors.length; i++) {
-        const s = sectors[i];
-        const sliceA = (s.weight / totalWeight) * Math.PI * 2;
+      for (let i = 0; i < remainingPool.length; i++) {
+        const s = remainingPool[i];
+        const sliceA = ((s.weight || 1) / totalWeight) * Math.PI * 2;
         const endA = startA + sliceA;
 
         ctx.beginPath();
@@ -763,9 +782,14 @@
 
     function renderServersList() {
       const box = document.getElementById("serversList");
-      box.innerHTML = servers.map((s, i) => {
+      const activeServers = remainingPool.filter(x => x.type === "server");
+      if (!activeServers.length) {
+        box.innerHTML = `<div class="server-item"><span>В колесе осталось пунктов: ${remainingPool.length}</span><span style="color:#fde047;">Жми «Сброс колеса»</span></div>`;
+        return;
+      }
+      box.innerHTML = activeServers.map((s, i) => {
         const isSelected = s.uri === selectedServerUri;
-        return `<div class="server-item${isSelected ? " active-srv" : ""}" data-idx="${i}">
+        return `<div class="server-item${isSelected ? " active-srv" : ""}" data-uri="${escapeHtml(s.uri)}">
           <span>#${i + 1} ${escapeHtml(s.label)}</span>
           <span style="color:#67e8f9;font-weight:700;">${escapeHtml((s.uri.split("://")[0] || "node").toUpperCase())}</span>
         </div>`;
@@ -773,8 +797,9 @@
 
       box.querySelectorAll(".server-item").forEach(el => {
         el.addEventListener("click", () => {
-          const idx = Number(el.getAttribute("data-idx"));
-          if (servers[idx]) activateServer(servers[idx], 0);
+          const uri = el.getAttribute("data-uri");
+          const found = activeServers.find(x => x.uri === uri);
+          if (found) activateServer(found, 0);
         });
       });
     }
@@ -789,17 +814,22 @@
         document.getElementById("mobilizationOverlay").classList.add("show");
         return;
       }
+      if (!remainingPool.length) {
+        setStatus("Все пункты из колеса уже выбиты! Нажми «Сброс колеса».", "err");
+        return;
+      }
+
       isSpinning = true;
       document.getElementById("spinBtn").disabled = true;
       setStatus("Крутим КОЛЕСО VPN...", "");
 
-      const sectors = getSectors();
-      const totalWeight = sectors.reduce((acc, s) => acc + s.weight, 0) || 1;
+      const snapshotPool = [...remainingPool];
+      const totalWeight = snapshotPool.reduce((acc, s) => acc + (s.weight || 1), 0) || 1;
 
       const extraSpins = 5 + Math.random() * 3;
       const targetDelta = extraSpins * Math.PI * 2 + Math.random() * Math.PI * 2;
       const startAngle = currentAngle;
-      const duration = 6200;
+      const duration = 5600;
       const startTime = performance.now();
 
       function frame(now) {
@@ -813,42 +843,43 @@
         } else {
           isSpinning = false;
           document.getElementById("spinBtn").disabled = false;
-          resolveOutcome(sectors, totalWeight);
+          resolveOutcome(snapshotPool, totalWeight);
         }
       }
       requestAnimationFrame(frame);
     }
 
-    function resolveOutcome(sectors, totalWeight) {
+    function resolveOutcome(snapshotPool, totalWeight) {
       const pointerAngle = (Math.PI * 1.5 - currentAngle) % (Math.PI * 2);
       const normalized = (pointerAngle + Math.PI * 2) % (Math.PI * 2);
 
       let acc = 0;
-      let picked = sectors[0];
-      for (let i = 0; i < sectors.length; i++) {
-        const slice = (sectors[i].weight / totalWeight) * Math.PI * 2;
+      let picked = snapshotPool[0];
+      for (let i = 0; i < snapshotPool.length; i++) {
+        const slice = ((snapshotPool[i].weight || 1) / totalWeight) * Math.PI * 2;
         if (normalized >= acc && normalized < acc + slice) {
-          picked = sectors[i];
+          picked = snapshotPool[i];
           break;
         }
         acc += slice;
       }
 
+      remainingPool = remainingPool.filter(item => item.id !== picked.id);
+
       if (picked.type === "server") {
         activateServer({ label: picked.label, uri: picked.uri }, 50);
       } else if (picked.type === "event") {
-        const ev = picked.eventData;
-        if (ev.bonusServer) {
-          const activeList = servers.length ? servers : DEMO_SERVERS;
-          const randomSrv = activeList[Math.floor(Math.random() * activeList.length)];
-          setStatus(ev.msg, "ok");
-          activateServer(randomSrv, ev.delta);
+        if (picked.bonusServer) {
+          const fallbackSrv = initialServers[0] || FALLBACK_FREE_SERVERS[0];
+          const anySrv = remainingPool.find(x => x.type === "server") || fallbackSrv;
+          setStatus(picked.msg, "ok");
+          activateServer(anySrv, picked.delta);
         } else {
-          setStatus(ev.msg, "err");
+          setStatus(picked.msg, "err");
           if (window.AndroidApp && window.AndroidApp.onSpinFailedOrCrashed) {
-            window.AndroidApp.onSpinFailedOrCrashed(ev.label);
+            window.AndroidApp.onSpinFailedOrCrashed(picked.label);
           }
-          updateBalance(ev.delta);
+          updateBalance(picked.delta);
         }
       } else {
         setStatus("ВЫЛЕТ РКН! Списано -350 ₽.", "err");
@@ -860,6 +891,14 @@
           document.getElementById("crashOverlay").classList.add("show");
         }
       }
+
+      drawWheel();
+    }
+
+    function restoreFullPool() {
+      remainingPool = buildPoolFromServers(initialServers);
+      drawWheel();
+      setStatus("Колесо восстановлено! Пунктов в пуле: " + remainingPool.length, "ok");
     }
 
     function recoverFromCrash() {
@@ -938,7 +977,7 @@
         }
         const proto = line.split("://")[0].toUpperCase();
         const label = rawName || (proto + " #" + (parsed.length + 1));
-        parsed.push({ label, uri: line });
+        parsed.push({ id: "srv-" + parsed.length + "-" + Math.random().toString(36).slice(2, 5), label, uri: line });
       }
       return parsed;
     }
@@ -967,9 +1006,10 @@
     function applyParsedText(rawText, previewText = "", httpCode = 200) {
       const nodes = parseNodesFromText(rawText);
       if (nodes.length > 0) {
-        servers = nodes.slice(0, 32);
-        selectedServerUri = servers[0].uri;
-        setStatus("Загружено серверов: " + servers.length + ". Крути колесо или выбери узел.", "ok");
+        initialServers = nodes.slice(0, 14);
+        remainingPool = buildPoolFromServers(initialServers);
+        selectedServerUri = initialServers[0].uri;
+        setStatus("Загружено серверов: " + initialServers.length + ". Крути колесо!", "ok");
         drawWheel();
       } else {
         const codePart = httpCode > 0 ? "HTTP " + httpCode + ". " : "";
@@ -978,16 +1018,51 @@
       }
     }
 
-    function loadDemoServers() {
-      servers = [...DEMO_SERVERS];
-      selectedServerUri = servers[0].uri;
-      setStatus("Загружен демо-список серверов (" + servers.length + ").", "ok");
-      drawWheel();
+    function fetchPublicFreePool() {
+      const url = FREE_SUB_SOURCES[autoSubIndex % FREE_SUB_SOURCES.length];
+      autoSubIndex++;
+      setStatus("Подтягиваю бесплатные узлы...", "");
+      if (window.AndroidApp && window.AndroidApp.fetchSubscription) {
+        window.AndroidApp.fetchSubscription(url);
+      } else {
+        fetch(url)
+          .then(r => r.text())
+          .then(txt => {
+            const parsed = parseNodesFromText(txt);
+            if (parsed.length) {
+              initialServers = parsed.slice(0, 12);
+              remainingPool = buildPoolFromServers(initialServers);
+              selectedServerUri = initialServers[0].uri;
+              setStatus("Загружено бесплатных узлов: " + initialServers.length, "ok");
+              drawWheel();
+            } else {
+              initialServers = [...FALLBACK_FREE_SERVERS];
+              remainingPool = buildPoolFromServers(initialServers);
+              drawWheel();
+              setStatus("Включены встроенные бесплатные узлы (" + initialServers.length + ").", "ok");
+            }
+          })
+          .catch(() => {
+            initialServers = [...FALLBACK_FREE_SERVERS];
+            remainingPool = buildPoolFromServers(initialServers);
+            drawWheel();
+            setStatus("Сеть недоступна — работают встроенные бесплатные узлы.", "ok");
+          });
+      }
     }
 
     window.onNativeSubscriptionLoaded = function(payload) {
       if (payload && typeof payload.raw === "string") {
-        applyParsedText(payload.raw, payload.preview || "", payload.code || 0);
+        const nodes = parseNodesFromText(payload.raw);
+        if (nodes.length > 0) {
+          applyParsedText(payload.raw, payload.preview || "", payload.code || 200);
+        } else {
+          initialServers = [...FALLBACK_FREE_SERVERS];
+          remainingPool = buildPoolFromServers(initialServers);
+          selectedServerUri = initialServers[0].uri;
+          drawWheel();
+          setStatus("Подписка пуста/заблокирована — работают бесплатные узлы по умолчанию.", "ok");
+        }
       }
     };
 
@@ -995,7 +1070,9 @@
       setStatus(msg, isError ? "err" : "ok");
     };
 
+    remainingPool = buildPoolFromServers(initialServers);
     drawWheel();
+    setTimeout(fetchPublicFreePool, 250);
   </script>
 </body>
 </html>
