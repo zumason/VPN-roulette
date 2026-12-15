@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -94,7 +95,7 @@
     }
     button.btn.secondary { background: #334155; }
     .servers-list {
-      max-height: 130px;
+      max-height: 110px;
       overflow-y: auto;
       margin-top: 8px;
       font-size: 12px;
@@ -108,16 +109,77 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .chance-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    .fixed-chances {
+      display: flex;
+      justify-content: space-between;
       gap: 6px;
       margin-top: 8px;
-      font-size: 11px;
-      text-align: center;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #10151d;
+      font-size: 12px;
+      color: #cbd5e1;
     }
-    .chance-box { background: #10151d; padding: 6px; border-radius: 8px; }
-    .chance-box input[type="range"] { width: 100%; margin-top: 4px; }
+    .ads-grid {
+      width: 100%;
+      max-width: 440px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .ad-card {
+      background: #171c24;
+      border: 1px solid #2b3342;
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      text-decoration: none;
+      color: #f3f5f8;
+    }
+    .ad-media {
+      width: 100%;
+      height: 82px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #10151d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .ad-media img.single-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .duo-wrap {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+    .duo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ad-title {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .ad-sub {
+      font-size: 11px;
+      color: #93c5fd;
+      line-height: 1.2;
+    }
     .crash-overlay {
       display: none;
       position: fixed;
@@ -154,22 +216,38 @@
       <button class="btn secondary" onclick="loadDemoServers()">Демо</button>
     </div>
 
-    <div class="chance-grid">
-      <div class="chance-box">
-        <div>Сервер: <b id="lblWin">70%</b></div>
-        <input id="rngWin" type="range" min="10" max="95" value="70" oninput="syncChances('win')" />
-      </div>
-      <div class="chance-box">
-        <div>Сбой: <b id="lblErr">18%</b></div>
-        <input id="rngErr" type="range" min="0" max="70" value="18" oninput="syncChances('err')" />
-      </div>
-      <div class="chance-box">
-        <div>Вылет: <b id="lblCrash">12%</b></div>
-        <input id="rngCrash" type="range" min="0" max="60" value="12" oninput="syncChances('crash')" />
-      </div>
+    <div class="fixed-chances">
+      <span>Сервер: <b>70%</b></span>
+      <span>Сбой: <b>18%</b></span>
+      <span>Вылет: <b>12%</b></span>
     </div>
 
     <div id="serversList" class="servers-list"></div>
+  </div>
+
+  <div class="ads-grid">
+    <div class="ad-card">
+      <div class="ad-media">
+        <img class="single-img" src="musordrop.jpg" alt="МУСОРДРОП" onerror="this.style.display='none'" />
+      </div>
+      <div>
+        <div class="ad-title">МУСОРДРОП</div>
+        <div class="ad-sub">Промо-баннер</div>
+      </div>
+    </div>
+
+    <a class="ad-card" href="https://t.me/V0lodya1" target="_blank" rel="noopener noreferrer">
+      <div class="ad-media">
+        <div class="duo-wrap">
+          <img src="altushka.jpg" alt="Альтушка" onerror="this.style.display='none'" />
+          <img src="volodya.jpg" alt="Володя" onerror="this.style.display='none'" />
+        </div>
+      </div>
+      <div>
+        <div class="ad-title">Ищем альтушку Володе</div>
+        <div class="ad-sub">@V0lodya1</div>
+      </div>
+    </a>
   </div>
 
   <div id="crashOverlay" class="crash-overlay">
@@ -180,17 +258,19 @@
 
   <script>
     const DEMO_SERVERS = [
-      { label: "🇩🇪 DE Frankfurt #1", uri: "vless://demo-de-1@de1.example.com:443?encryption=none&security=tls#DE-1" },
-      { label: "🇳🇱 NL Amsterdam #2", uri: "vless://demo-nl-2@nl2.example.com:443?encryption=none&security=tls#NL-2" },
-      { label: "🇫🇮 FI Helsinki #3", uri: "vless://demo-fi-3@fi3.example.com:443?encryption=none&security=tls#FI-3" },
-      { label: "🇺🇸 US New York #4", uri: "vless://demo-us-4@us4.example.com:443?encryption=none&security=tls#US-4" },
-      { label: "🇵🇱 PL Warsaw #5", uri: "vless://demo-pl-5@pl5.example.com:443?encryption=none&security=tls#PL-5" }
+      { label: "DE Frankfurt #1", uri: "vless://demo-de-1@de1.example.com:443?encryption=none&security=tls#DE-1" },
+      { label: "NL Amsterdam #2", uri: "vless://demo-nl-2@nl2.example.com:443?encryption=none&security=tls#NL-2" },
+      { label: "FI Helsinki #3", uri: "vless://demo-fi-3@fi3.example.com:443?encryption=none&security=tls#FI-3" },
+      { label: "US New York #4", uri: "vless://demo-us-4@us4.example.com:443?encryption=none&security=tls#US-4" },
+      { label: "PL Warsaw #5", uri: "vless://demo-pl-5@pl5.example.com:443?encryption=none&security=tls#PL-5" }
     ];
+
+    const FIXED_CHANCES = Object.freeze({ win: 70, err: 18, crash: 12 });
+    const PROTOCOL_REGEX = /^(vless|vmess|trojan|ss|hysteria2):\/\//i;
 
     let servers = [...DEMO_SERVERS];
     let currentAngle = 0;
     let isSpinning = false;
-    let chances = { win: 70, err: 18, crash: 12 };
 
     function setStatus(msg, mode) {
       const dot = document.getElementById("statusDot");
@@ -199,26 +279,11 @@
       txt.textContent = msg;
     }
 
-    function syncChances(changed) {
-      let win = Number(document.getElementById("rngWin").value);
-      let err = Number(document.getElementById("rngErr").value);
-      let crash = Number(document.getElementById("rngCrash").value);
-      const sum = win + err + crash || 1;
-      chances.win = Math.round((win / sum) * 100);
-      chances.err = Math.round((err / sum) * 100);
-      chances.crash = Math.max(0, 100 - chances.win - chances.err);
-      document.getElementById("lblWin").textContent = chances.win + "%";
-      document.getElementById("lblErr").textContent = chances.err + "%";
-      document.getElementById("lblCrash").textContent = chances.crash + "%";
-      drawWheel();
-    }
-
     function getSectors() {
       const list = [];
-      if (!servers.length) servers = [...DEMO_SERVERS];
-      const totalServerWeight = Math.max(10, chances.win);
-      const perServer = totalServerWeight / servers.length;
-      servers.forEach((srv, idx) => {
+      const activeServers = servers.length ? servers : DEMO_SERVERS;
+      const perServer = FIXED_CHANCES.win / activeServers.length;
+      activeServers.forEach((srv, idx) => {
         const palette = ["#1d4ed8", "#0f766e", "#6d28d9", "#b45309", "#0369a1", "#4338ca"];
         list.push({
           type: "server",
@@ -228,11 +293,11 @@
           color: palette[idx % palette.length]
         });
       });
-      if (chances.err > 0) {
-        list.push({ type: "err", label: "ОШИБКА", uri: "", weight: chances.err, color: "#991b1b" });
+      if (FIXED_CHANCES.err > 0) {
+        list.push({ type: "err", label: "ОШИБКА", uri: "", weight: FIXED_CHANCES.err, color: "#991b1b" });
       }
-      if (chances.crash > 0) {
-        list.push({ type: "crash", label: "ВЫЛЕТ", uri: "", weight: chances.crash, color: "#3f1d2e" });
+      if (FIXED_CHANCES.crash > 0) {
+        list.push({ type: "crash", label: "ВЫЛЕТ", uri: "", weight: FIXED_CHANCES.crash, color: "#3f1d2e" });
       }
       return list;
     }
@@ -294,7 +359,7 @@
     function renderServersList() {
       const box = document.getElementById("serversList");
       box.innerHTML = servers.map((s, i) =>
-        `<div class="server-item"><span>#${i + 1} ${escapeHtml(s.label)}</span><span style="color:#94a3b8;">${s.uri.split("://")[0] || "node"}</span></div>`
+        `<div class="server-item"><span>#${i + 1} ${escapeHtml(s.label)}</span><span style="color:#94a3b8;">${escapeHtml(s.uri.split("://")[0] || "node")}</span></div>`
       ).join("");
     }
 
@@ -373,22 +438,53 @@
       setStatus("Приложение перезапущено после вылета.", "");
     }
 
-    function parseNodesFromText(text) {
-      let decoded = text.trim();
-      if (!decoded.includes("://")) {
+    function extractCandidateLines(text) {
+      const trimmed = String(text || "").trim();
+      if (!trimmed) return [];
+
+      const candidates = [trimmed];
+      if (!trimmed.includes("://")) {
         try {
-          decoded = atob(decoded.replace(/\s+/g, ""));
+          const compact = trimmed.replace(/\s+/g, "");
+          const normalizedB64 = compact.replace(/-/g, "+").replace(/_/g, "/");
+          const padded = normalizedB64 + "=".repeat((4 - (normalizedB64.length % 4)) % 4);
+          candidates.push(atob(padded));
         } catch (_e) {}
       }
-      const lines = decoded.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+
+      const lines = [];
+      for (const chunk of candidates) {
+        const matches = chunk.match(/(?:vless|vmess|trojan|ss|hysteria2):\/\/[^\s"'<>]+/gi) || [];
+        for (const match of matches) {
+          lines.push(match.trim());
+        }
+        for (const line of chunk.split(/\r?\n/)) {
+          const clean = line.trim();
+          if (PROTOCOL_REGEX.test(clean)) {
+            lines.push(clean);
+          }
+        }
+      }
+      return Array.from(new Set(lines));
+    }
+
+    function parseNodesFromText(text) {
+      const lines = extractCandidateLines(text);
       const parsed = [];
       for (const line of lines) {
-        if (/^(vless|vmess|trojan|ss|hysteria2):\/\//i.test(line)) {
-          const hashIdx = line.indexOf("#");
-          const rawName = hashIdx >= 0 ? decodeURIComponent(line.slice(hashIdx + 1)) : "";
-          const label = rawName || (line.split("://")[0].toUpperCase() + " #" + (parsed.length + 1));
-          parsed.push({ label, uri: line });
+        if (!PROTOCOL_REGEX.test(line)) continue;
+        const hashIdx = line.indexOf("#");
+        let rawName = "";
+        if (hashIdx >= 0) {
+          try {
+            rawName = decodeURIComponent(line.slice(hashIdx + 1)).trim();
+          } catch (_e) {
+            rawName = line.slice(hashIdx + 1).trim();
+          }
         }
+        const proto = line.split("://")[0].toUpperCase();
+        const label = rawName || (proto + " #" + (parsed.length + 1));
+        parsed.push({ label, uri: line });
       }
       return parsed;
     }
@@ -421,7 +517,7 @@
         setStatus("Загружено серверов: " + servers.length, "ok");
         drawWheel();
       } else {
-        setStatus("Серверы в подписке не найдены (оставлен текущий список).", "err");
+        setStatus("В ответе нет рабочих ссылок vless/vmess/trojan/ss/hysteria2.", "err");
       }
     }
 
